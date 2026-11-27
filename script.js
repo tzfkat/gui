@@ -119,7 +119,7 @@ taskList.addEventListener("change", (event) => {
         const li = event.target.closest("li")
         const newId = Number(li.dataset.id)
         tasks = toggleTask(tasks, newId)
-        writeLog(`Статус задачи ${tasks[newId].title} изменён`)
+        writeLog(`Статус задачи ${tasks.find(task => task.id === newId)?.title} изменён`)
         renderTasks(tasks)
         renderTaskStats(tasks)
         saveTasks(tasks)
@@ -130,9 +130,9 @@ taskList.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (button) {
         const li = button.closest("li");
-        if (li) {
+        if (li) {            
+            writeLog(`Задача ${tasks.find(task => task.id === Number(li.dataset.id))?.title} удалена`)
             tasks = deleteTask(tasks, Number(li.dataset.id));
-            writeLog(`Задача ${li.children[1].textContent} удалена`)
             renderTasks(tasks);
             renderTaskStats(tasks)
             saveTasks(tasks)
