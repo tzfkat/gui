@@ -54,6 +54,8 @@ function writeLog(message) {
 const taskList = document.querySelector("#taskList");
 renderTasks(tasks);
 renderTaskStats(tasks);
+
+renderFilters()
 function renderTasks(tasks) {
     taskList.textContent = ""
     const filteredTasks = filterTasks(tasks, currentFilter)
@@ -87,20 +89,6 @@ function addTask(tasks, title) {
     return newTasks
 }
 
-taskForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const title = taskInput.value.trim();
-    if (title) {
-        tasks = addTask(tasks, title)
-        renderTasks(tasks)
-        renderTaskStats(tasks)
-        saveTasks(tasks)
-        writeLog(`Добавлена задача ${title}`)
-        taskInput.value = ""
-    }
-});
-
 function toggleTask(tasks, id) {
     return tasks.map(task => {
         if (task.id === id) {
@@ -113,34 +101,6 @@ function toggleTask(tasks, id) {
         // если ID не совпадает — вернуть task
     });
 }
-
-taskList.addEventListener("change", (event) => {
-    if (event.target.type === "checkbox") {
-        const li = event.target.closest("li")
-        const newId = Number(li.dataset.id)
-        tasks = toggleTask(tasks, newId)
-        writeLog(`Статус задачи ${tasks.find(task => task.id === newId)?.title} изменён`)
-        renderTasks(tasks)
-        renderTaskStats(tasks)
-        saveTasks(tasks)
-    }
-});
-
-taskList.addEventListener("click", (event) => {
-    const button = event.target.closest("button");
-    if (button) {
-        const li = button.closest("li");
-        if (li) {            
-            writeLog(`Задача ${tasks.find(task => task.id === Number(li.dataset.id))?.title} удалена`)
-            tasks = deleteTask(tasks, Number(li.dataset.id));
-            renderTasks(tasks);
-            renderTaskStats(tasks)
-            saveTasks(tasks)
-        }
-    }
-
-
-});
 function deleteTask(tasks, id) {
     return tasks.filter(task => task.id !== id);
 }
@@ -166,15 +126,6 @@ function renderTaskStats(tasks) {
     const stats = getTaskStats(tasks);
     taskStats.textContent = `Всего: ${stats.total} | Активных: ${stats.active} | Выполненных: ${stats.completed} `
 }
-filters.addEventListener("click", (event) => {
-    const button = event.target.closest("button");
-    if (button) {
-        currentFilter = button.dataset.filter
-        renderTasks(tasks)
-        localStorage.setItem("filter", currentFilter)
-        renderFilters()
-    }
-})
 
 function renderFilters() {
     const buttons = filters.querySelectorAll("button");
@@ -185,4 +136,59 @@ function renderFilters() {
         )
     });
 }
-renderFilters()
+taskForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const title = taskInput.value.trim();
+    if (title) {
+        tasks = addTask(tasks, title)
+        currentFilter = "all"
+        localStorage.setItem("filter", "all")
+        renderFilters()
+        renderTasks(tasks)
+        renderTaskStats(tasks)
+        saveTasks(tasks)
+        writeLog(`Добавлена задача ${title}`)
+        taskInput.value = ""
+    }
+});
+
+
+taskList.addEventListener("change", (event) => {
+    if (event.target.type === "checkbox") {
+        const li = event.target.closest("li")
+        const newId = Number(li.dataset.id)
+        tasks = toggleTask(tasks, newId)
+        writeLog(`Статус задачи ${tasks.find(task => task.id === newId)?.title} изменён`)
+        renderTasks(tasks)
+        renderTaskStats(tasks)
+        saveTasks(tasks)
+    }
+});
+
+taskList.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (button) {
+        const li = button.closest("li");
+        if (li) {    
+            const delID =         Number(li.dataset.id)
+            writeLog(`Задача ${tasks.find(task => task.id ===delID)?.title} удалена`)
+            tasks = deleteTask(tasks, delID);
+            renderTasks(tasks);
+            renderTaskStats(tasks)
+            saveTasks(tasks)
+        }
+    }
+
+
+});
+
+filters.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (button) {
+        currentFilter = button.dataset.filter
+        renderTasks(tasks)
+        localStorage.setItem("filter", currentFilter)
+        renderFilters()
+    }
+})
